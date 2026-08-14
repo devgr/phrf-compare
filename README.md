@@ -14,7 +14,7 @@ npm run dev
 
 ## Production build
 
-Builds the app to the `out` directory (ready for GitHub Pages):
+Builds the app to the `docs` directory (ready for GitHub Pages):
 
 ```bash
 npm run publish

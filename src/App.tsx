@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 import "./App.css";
-import { racesToCsv, downloadTextFile } from "./csv";
-import { DownloadIcon, OpenFolderIcon, SaveIcon } from "./icons";
+import { racesFromCsv, racesToCsv, downloadTextFile } from "./csv";
+import { DownloadIcon, OpenFolderIcon } from "./icons";
 import { computeRace } from "./phrf";
 import { RaceCard } from "./RaceCard";
 import { Statistics } from "./Statistics";
-import { createEmptyRace, fromSavedRace, toSavedRace } from "./types";
-import type { RaceInput, SavedRace } from "./types";
+import { createEmptyRace } from "./types";
+import type { RaceInput } from "./types";
 
 function hasAnyData(races: RaceInput[]): boolean {
   return races.some(
@@ -31,11 +31,6 @@ function App() {
     setRaces((prev) => [...prev, createEmptyRace()]);
   };
 
-  const handleSave = () => {
-    const saved: SavedRace[] = races.map(toSavedRace);
-    downloadTextFile("Race Data.json", JSON.stringify(saved, null, 2), "application/json");
-  };
-
   const handleOpenClick = () => {
     if (hasAnyData(races)) {
       const proceed = window.confirm("Loading a file will overwrite the current data. Proceed?");
@@ -52,12 +47,10 @@ function App() {
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result));
-        if (!Array.isArray(parsed)) throw new Error("Invalid file format");
-        const loaded = parsed.map((item) => fromSavedRace(item as Partial<SavedRace>));
+        const loaded = racesFromCsv(String(reader.result));
         setRaces(loaded.length > 0 ? loaded : [createEmptyRace()]);
       } catch {
-        window.alert("Could not load this file. Please choose a valid PHRF races JSON file.");
+        window.alert("Could not load this file. Please choose a valid CSV exported from this app.");
       }
     };
     reader.readAsText(file);
@@ -82,17 +75,8 @@ function App() {
           <button
             type="button"
             className="icon-button"
-            aria-label="Save races to file"
-            title="Save races to file"
-            onClick={handleSave}
-          >
-            <SaveIcon />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Open races from file"
-            title="Open races from file"
+            aria-label="Open a previously downloaded CSV"
+            title="Open a previously downloaded CSV"
             onClick={handleOpenClick}
           >
             <OpenFolderIcon />
@@ -100,7 +84,7 @@ function App() {
           <input
             ref={fileInputRef}
             type="file"
-            accept="application/json,.json"
+            accept=".csv,text/csv"
             style={{ display: "none" }}
             onChange={handleFileChange}
           />
